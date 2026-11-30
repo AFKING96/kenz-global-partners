@@ -1,4 +1,5 @@
 import type { ContactSubmission, SubmissionStatus } from "@/lib/firestore";
+import { normalizeEmail, validateEmail } from "@/lib/validation";
 
 export type CsvFieldKey =
   | "name"
@@ -48,7 +49,7 @@ export interface CsvPreviewSummary {
   rows: ValidatedCsvRow[];
 }
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export { normalizeEmail };
 
 const HEADER_ALIASES: Record<CsvFieldKey, string[]> = {
   name: [
@@ -110,12 +111,45 @@ const HEADER_ALIASES: Record<CsvFieldKey, string[]> = {
   ],
 };
 
+function detectDelimiter(text: string): "," | ";" | "\t" {
+  // Inspect first non-empty line outside quotes to handle semicolon/tab Excel CSV exports
+  let inQuotes = false;
+  let commaCount = 0;
+  let semiCount = 0;
+  let tabCount = 0;
+
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (ch === '"') {
+      inQuotes = !inQuotes;
+      continue;
+    }
+    if (!inQuotes && (ch === "\n" || ch === "\r")) {
+      if (commaCount + semiCount + tabCount > 0) break;
+      continue;
+    }
+    if (!inQuotes) {
+      if (ch === ",") commaCount += 1;
+      else if (ch === ";") semiCount += 1;
+      else if (ch === "\t") tabCount += 1;
+    }
+  }
+
+  if (commaCount > 0 && commaCount >= semiCount && commaCount >= tabCount) {
+    return ",";
+  }
+  if (semiCount > commaCount && semiCount >= tabCount) return ";";
+  if (tabCount > commaCount && tabCount > semiCount) return "\t";
+  return ",";
+}
+
 /**
- * Parses UTF-8 CSV content (including Excel BOM and Arabic/Unicode text)
- * following RFC-4180 quoting rules.
+ * Parses UTF-8 CSV content (including Excel BOM, quoted commas/newlines,
+ * semicolon-delimited Excel exports, and Arabic/Unicode text).
  */
 export function parseCsvText(rawText: string): ParsedCsvData {
   const text = rawText.replace(/^\uFEFF/, "");
+  const delimiter = detectDelimiter(text);
   const matrix: string[][] = [];
   let currentRow: string[] = [];
   let currentCell = "";
@@ -140,7 +174,7 @@ export function parseCsvText(rawText: string): ParsedCsvData {
 
     if (ch === '"') {
       inQuotes = true;
-    } else if (ch === ",") {
+    } else if (ch === delimiter) {
       currentRow.push(currentCell);
       currentCell = "";
     } else if (ch === "\r") {
@@ -248,10 +282,6 @@ export function autoDetectColumnMapping(headers: string[]): ColumnMapping {
   return mapping;
 }
 
-export function normalizeEmail(email: string): string {
-  return email.trim().toLowerCase();
-}
-
 export function parseImportDate(raw: string): Date | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
@@ -279,7 +309,6 @@ export function parseImportDate(raw: string): Date | null {
     const p1 = Number(slashMatch[1]);
     const p2 = Number(slashMatch[2]);
     const year = Number(slashMatch[3]);
-    // If first part > 12, treat as DD/MM/YYYY; otherwise MM/DD/YYYY
     const month = (p1 > 12 ? p2 : p1) - 1;
     const day = p1 > 12 ? p1 : p2;
     const d = new Date(year, month, day, 12, 0, 0);
@@ -295,7 +324,6 @@ export function parseImportDate(raw: string): Date | null {
 
   const parsed = new Date(trimmed);
   if (Number.isNaN(parsed.getTime())) return null;
-  // Sanity guard against absurd years
   const yr = parsed.getFullYear();
   if (yr < 1990 || yr > 2100) return null;
   return parsed;
@@ -334,13 +362,16 @@ export function buildCsvImportPreview(
   const seenCsvEmails = new Set<string>();
 
   const validatedRows: ValidatedCsvRow[] = rows.map((rawRow, index) => {
-    const rowNumber = index + 2; // 1-indexed accounting for CSV header row
-    const name = mapping.name ? (rawRow[mapping.name] ?? "").trim() : "";
+    const rowNumber = index + 2;
+    const name = mapping.name
+      ? (rawRow[mapping.name] ?? "").trim().replace(/\s+/g, " ")
+      : "";
     const company = mapping.company
       ? (rawRow[mapping.company] ?? "").trim()
       : "";
     const emailRaw = mapping.email ? (rawRow[mapping.email] ?? "").trim() : "";
-    const normalizedEmailValue = normalizeEmail(emailRaw);
+    const emailCheck = validateEmail(emailRaw);
+    const normalizedEmailValue = emailCheck.normalized;
     const message = mapping.message
       ? (rawRow[mapping.message] ?? "").trim()
       : "";
@@ -363,7 +394,7 @@ export function buildCsvImportPreview(
 
     if (!emailRaw) {
       validationErrors.push("Missing required Email");
-    } else if (!EMAIL_PATTERN.test(emailRaw) || emailRaw.length > 254) {
+    } else if (!emailCheck.valid) {
       validationErrors.push("Invalid email format");
     }
 
@@ -404,7 +435,7 @@ export function buildCsvImportPreview(
       rowNumber,
       name,
       company,
-      email: emailRaw,
+      email: normalizedEmailValue || emailRaw,
       normalizedEmail: normalizedEmailValue,
       message,
       parsedDate,
@@ -440,4 +471,3 @@ export function buildCsvImportPreview(
     rows: validatedRows,
   };
 }
-

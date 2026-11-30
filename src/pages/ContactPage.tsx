@@ -7,14 +7,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { isFirebaseConfigured } from "@/lib/firebase";
 import { submitContactSubmission } from "@/lib/firestore";
 import { usePageMeta } from "@/lib/usePageMeta";
+import { validateEmail, validateFullName } from "@/lib/validation";
 
 interface FormErrors {
   name?: string;
   email?: string;
-  message?: string;
 }
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function ContactPage() {
   usePageMeta(
@@ -32,24 +30,6 @@ export function ContactPage() {
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const validate = (): FormErrors => {
-    const nextErrors: FormErrors = {};
-
-    if (!name.trim()) {
-      nextErrors.name = "Please enter your name.";
-    }
-    if (!email.trim()) {
-      nextErrors.email = "Please enter your email address.";
-    } else if (!EMAIL_PATTERN.test(email.trim())) {
-      nextErrors.email = "Please enter a valid email address.";
-    }
-    if (!message.trim()) {
-      nextErrors.message = "Please enter a message.";
-    }
-
-    return nextErrors;
-  };
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (submitting) return;
@@ -57,7 +37,17 @@ export function ContactPage() {
     setSubmitSuccess(false);
     setSubmitError(null);
 
-    const nextErrors = validate();
+    const nameCheck = validateFullName(name);
+    const emailCheck = validateEmail(email);
+    const nextErrors: FormErrors = {};
+
+    if (!nameCheck.valid) {
+      nextErrors.name = nameCheck.error;
+    }
+    if (!emailCheck.valid) {
+      nextErrors.email = emailCheck.error;
+    }
+
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       return;
@@ -67,10 +57,10 @@ export function ContactPage() {
 
     try {
       await submitContactSubmission({
-        name,
+        name: nameCheck.normalized,
         company,
-        email,
-        message,
+        email: emailCheck.normalized,
+        message: message.trim(),
       });
 
       setSubmitSuccess(true);
@@ -87,7 +77,7 @@ export function ContactPage() {
 
       if (code === "permission-denied") {
         setSubmitError(
-          "Your Firestore Security Rules rejected this write. Allow validated creates to `contactSubmissions` in your Firestore rules.",
+          "Your Firestore Security Rules rejected this submission. Ensure the updated firestore.rules are published.",
         );
       } else if (err instanceof Error) {
         setSubmitError(err.message);
@@ -178,14 +168,14 @@ export function ContactPage() {
                     htmlFor="contact-name"
                     className="block text-sm font-medium text-slate-800"
                   >
-                    Name <span className="text-red-600">*</span>
+                    Full Name <span className="text-red-600">*</span>
                   </label>
                   <Input
                     id="contact-name"
                     name="name"
                     type="text"
                     required
-                    placeholder="Your full name"
+                    placeholder="Your full name (e.g., Ahmed Mohamed)"
                     value={name}
                     onChange={(e) => {
                       setName(e.target.value);
@@ -271,34 +261,19 @@ export function ContactPage() {
                     htmlFor="contact-message"
                     className="block text-sm font-medium text-slate-800"
                   >
-                    Message <span className="text-red-600">*</span>
+                    Message{" "}
+                    <span className="text-xs font-normal text-slate-500">
+                      (Optional)
+                    </span>
                   </label>
                   <Textarea
                     id="contact-message"
                     name="message"
-                    required
                     placeholder="How can KENZ Global Partners help your business?"
                     value={message}
-                    onChange={(e) => {
-                      setMessage(e.target.value);
-                      if (errors.message) {
-                        setErrors((prev) => ({ ...prev, message: undefined }));
-                      }
-                    }}
-                    aria-invalid={Boolean(errors.message)}
-                    aria-describedby={
-                      errors.message ? "contact-message-error" : undefined
-                    }
+                    onChange={(e) => setMessage(e.target.value)}
                     disabled={submitting}
                   />
-                  {errors.message && (
-                    <p
-                      id="contact-message-error"
-                      className="text-xs font-medium text-red-600"
-                    >
-                      {errors.message}
-                    </p>
-                  )}
                 </div>
 
                 <Button

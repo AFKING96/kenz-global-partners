@@ -1,11 +1,26 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Replace REPLACE_WITH_ADMIN_UID with the exact UID of your admin user
-    // from Firebase Console -> Authentication -> Users.
+    // Explicitly authorized KENZ administrator UID
     function isAuthorizedAdmin() {
       return request.auth != null
-        && request.auth.uid == 'REPLACE_WITH_ADMIN_UID';
+        && request.auth.uid == 'IWqbk1piz4Yf87f63bNLbdeYYKu1';
+    }
+
+    function isValidEmailFormat(email) {
+      return email is string
+        && email.size() >= 5
+        && email.size() <= 254
+        && email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$')
+        && !email.matches('.*\\.\\..*');
+    }
+
+    function isValidPublicFullName(name) {
+      return name is string
+        && name.size() >= 3
+        && name.size() <= 150
+        && name.matches('^\\S+\\s+\\S+.*')
+        && !name.matches('.*[0-9].*');
     }
 
     function isValidPublicSubmission() {
@@ -28,16 +43,11 @@ service cloud.firestore {
           'source',
           'createdAt'
         ])
-        && data.name is string
-        && data.name.size() >= 1
-        && data.name.size() <= 150
+        && isValidPublicFullName(data.name)
         && data.company is string
         && data.company.size() <= 150
-        && data.email is string
-        && data.email.size() >= 3
-        && data.email.size() <= 254
+        && isValidEmailFormat(data.email)
         && data.message is string
-        && data.message.size() >= 1
         && data.message.size() <= 5000
         && data.status == 'new'
         && data.source == 'website'
@@ -73,9 +83,7 @@ service cloud.firestore {
         && data.name.size() <= 150
         && data.company is string
         && data.company.size() <= 150
-        && data.email is string
-        && data.email.size() >= 3
-        && data.email.size() <= 254
+        && isValidEmailFormat(data.email)
         && data.message is string
         && data.message.size() <= 5000
         && data.internalNotes is string

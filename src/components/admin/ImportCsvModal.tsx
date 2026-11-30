@@ -124,6 +124,22 @@ export function ImportCsvModal({
     return buildCsvImportPreview(parsedCsv.rows, mapping, existingSubmissions);
   }, [parsedCsv, mapping, existingSubmissions]);
 
+  const rowsToImport = useMemo(() => {
+    if (!preview) return [];
+    return preview.rows.filter((row) => {
+      if (!row.isValid) return false;
+      if (row.duplicateKind !== "none" && duplicateStrategy === "skip") {
+        return false;
+      }
+      return true;
+    });
+  }, [preview, duplicateStrategy]);
+
+  const skippedDuplicateCount = useMemo(() => {
+    if (!preview || duplicateStrategy !== "skip") return 0;
+    return preview.duplicateRows;
+  }, [preview, duplicateStrategy]);
+
   if (!open) return null;
 
   const resetModalState = () => {
@@ -167,7 +183,8 @@ export function ImportCsvModal({
     }
 
     try {
-      const text = await file.text();
+      const buffer = await file.arrayBuffer();
+      const text = new TextDecoder("utf-8").decode(buffer);
       const parsed = parseCsvText(text);
       if (parsed.headers.length === 0 || parsed.rows.length === 0) {
         setParseError(
@@ -198,22 +215,6 @@ export function ImportCsvModal({
       fileInputRef.current.value = "";
     }
   };
-
-  const rowsToImport = useMemo(() => {
-    if (!preview) return [];
-    return preview.rows.filter((row) => {
-      if (!row.isValid) return false;
-      if (row.duplicateKind !== "none" && duplicateStrategy === "skip") {
-        return false;
-      }
-      return true;
-    });
-  }, [preview, duplicateStrategy]);
-
-  const skippedDuplicateCount = useMemo(() => {
-    if (!preview || duplicateStrategy !== "skip") return 0;
-    return preview.duplicateRows;
-  }, [preview, duplicateStrategy]);
 
   const canStartImport =
     Boolean(preview) &&

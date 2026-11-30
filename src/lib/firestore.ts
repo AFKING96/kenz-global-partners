@@ -145,9 +145,9 @@ export async function submitContactSubmission(
   }
 
   await addDoc(collection(db, CONTACT_SUBMISSIONS_COLLECTION), {
-    name: input.name.trim(),
+    name: input.name.trim().replace(/\s+/g, " "),
     company: input.company.trim(),
-    email: input.email.trim(),
+    email: input.email.trim().toLowerCase(),
     message: input.message.trim(),
     status: "new",
     source: "website",
@@ -243,9 +243,9 @@ export async function importContactSubmissionsBatch(
     for (const record of chunk) {
       const docRef = doc(collectionRef);
       batch.set(docRef, {
-        name: record.name.trim(),
+        name: record.name.trim().replace(/\s+/g, " "),
         company: record.company.trim(),
-        email: record.email.trim(),
+        email: record.email.trim().toLowerCase(),
         message: record.message.trim(),
         status: record.status,
         source: "import",

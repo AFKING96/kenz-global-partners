@@ -1,25 +1,52 @@
-import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { ArrowRight, Layers, Mail, Menu, Users, X } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
-import { cn } from "@/lib/utils";
+import {
+  LiquidNavbar,
+  NimbusIcons,
+  type LiquidNavItem,
+} from "@/components/ui/liquid-glass-navbar";
 
-const NAV_ITEMS = [
-  { label: "Home", to: "/", end: true },
-  { label: "About", to: "/about", end: false },
-  { label: "Services", to: "/services", end: false },
-  { label: "Contact", to: "/contact", end: false },
+const NAV_ITEMS: (LiquidNavItem & { to: string; end?: boolean })[] = [
+  {
+    label: "Home",
+    to: "/",
+    end: true,
+    icon: NimbusIcons.home,
+    fx: "glow",
+  },
+  {
+    label: "About",
+    to: "/about",
+    icon: <Users className="h-[17px] w-[17px]" />,
+    fx: "pop",
+  },
+  {
+    label: "Services",
+    to: "/services",
+    icon: <Layers className="h-[17px] w-[17px]" />,
+    fx: "spin",
+  },
+  {
+    label: "Contact",
+    to: "/contact",
+    icon: <Mail className="h-[17px] w-[17px]" />,
+    fx: "wave",
+  },
 ];
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
-  const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    cn(
-      "relative py-1.5 text-[14.5px] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 rounded-sm",
-      isActive ? "text-white" : "text-slate-300 hover:text-white",
+  const activeIndex = useMemo(() => {
+    const idx = NAV_ITEMS.findIndex((item) =>
+      item.end ? pathname === item.to : pathname.startsWith(item.to),
     );
+    return idx >= 0 ? idx : 0;
+  }, [pathname]);
 
   const handleTalkToUs = () => {
     setMobileOpen(false);
@@ -31,29 +58,26 @@ export function Navbar() {
       <div className="mx-auto flex h-[74px] max-w-[1220px] items-center justify-between px-5 sm:px-8">
         <BrandLogo onClick={() => setMobileOpen(false)} />
 
-        {/* Desktop Nav */}
-        <nav
-          aria-label="Primary navigation"
-          className="hidden items-center gap-8 lg:flex"
-        >
-          {NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={navLinkClass}
-            >
-              {({ isActive }) => (
-                <>
-                  <span>{item.label}</span>
-                  {isActive && (
-                    <span className="absolute -bottom-[2px] left-0 right-0 h-[2px] rounded-full bg-white" />
-                  )}
-                </>
-              )}
-            </NavLink>
-          ))}
-        </nav>
+        {/* Desktop Liquid Glass Navbar */}
+        <div className="hidden lg:flex lg:items-center">
+          <LiquidNavbar
+            tone="dark"
+            compact={false}
+            active={activeIndex}
+            items={NAV_ITEMS.map((item) => ({
+              label: item.label,
+              href: item.to,
+              icon: item.icon,
+              fx: item.fx,
+            }))}
+            onChange={(index) => {
+              const target = NAV_ITEMS[index];
+              if (target) {
+                navigate(target.to);
+              }
+            }}
+          />
+        </div>
 
         {/* Right CTA Button preserving existing header appearance */}
         <div className="hidden items-center lg:flex">
