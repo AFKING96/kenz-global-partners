@@ -165,8 +165,9 @@ export function ContactPage() {
               {!isFirebaseConfigured && !submitError && (
                 <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-900">
                   Firebase environment variables (<code>VITE_FIREBASE_*</code>)
-                  are not configured yet. Add your existing Firebase Web App
-                  credentials to <code>.env</code> to save submissions to Cloud
+                  are not configured for this deployment. Add them in{" "}
+                  <strong>Vercel → Settings → Environment Variables</strong> (or{" "}
+                  <code>.env</code> locally) to save submissions to Cloud
                   Firestore.
                 </div>
               )}

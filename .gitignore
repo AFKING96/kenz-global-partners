@@ -1,6 +1,24 @@
 node_modules
 dist
+.vercel
+
+# Local environment files
 .env
+.env.*
+!.env.example
 .env.local
+.env.production
+
+# TypeScript build cache
 *.tsbuildinfo
 
+# Keys, certificates, and service accounts
+*.pem
+*.key
+*.p12
+*service-account*.json
+*serviceAccount*.json
+
+# Firebase local logs
+firebase-debug.log
+firestore-debug.log

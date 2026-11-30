@@ -94,8 +94,10 @@ export function AdminLogin({ authErrorMessage }: AdminLoginProps) {
                 role="alert"
                 className="mb-5 rounded-lg border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900"
               >
-                Firebase environment variables are not configured. Set{" "}
-                <code>VITE_FIREBASE_*</code> in <code>.env</code>.
+                Firebase environment variables are not configured for this
+                deployment. Add your <code>VITE_FIREBASE_*</code> variables in{" "}
+                <strong>Vercel → Settings → Environment Variables</strong> (and
+                redeploy), or in <code>.env</code> locally.
               </div>
             )}
 
