@@ -1,0 +1,60 @@
+import { useEffect } from "react";
+import { BrowserRouter, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { MotionConfig } from "motion/react";
+import { Footer } from "@/components/Footer";
+import { Navbar } from "@/components/Navbar";
+import { AboutPage } from "@/pages/AboutPage";
+import { AdminPage } from "@/pages/AdminPage";
+import { ContactPage } from "@/pages/ContactPage";
+import { HomePage } from "@/pages/HomePage";
+import { ServicesPage } from "@/pages/ServicesPage";
+
+function ScrollHandler() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      const el = document.getElementById(hash.replace("#", ""));
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+    }
+    window.scrollTo(0, 0);
+  }, [pathname, hash]);
+
+  return null;
+}
+
+function PublicLayout() {
+  return (
+    <div className="flex min-h-screen flex-col bg-white text-slate-900">
+      <Navbar />
+      <main className="flex-1">
+        <Outlet />
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+export function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <ScrollHandler />
+        <Routes>
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/services" element={<ServicesPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+          </Route>
+          <Route path="/admin/*" element={<AdminPage />} />
+        </Routes>
+      </BrowserRouter>
+    </MotionConfig>
+  );
+}
+
+export default App;
