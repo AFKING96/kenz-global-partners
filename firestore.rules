@@ -23,12 +23,21 @@ service cloud.firestore {
         && !name.matches('.*[0-9].*');
     }
 
+    // Strict E.164 international format check (+ followed by 7-15 digits)
+    function isValidNormalizedPhone(phone) {
+      return phone is string
+        && phone.size() >= 8
+        && phone.size() <= 16
+        && phone.matches('^\\+[1-9][0-9]{6,14}$');
+    }
+
     function isValidPublicSubmission() {
       let data = request.resource.data;
       return data.keys().hasOnly([
           'name',
           'company',
           'email',
+          'phone',
           'message',
           'status',
           'source',
@@ -38,6 +47,7 @@ service cloud.firestore {
           'name',
           'company',
           'email',
+          'phone',
           'message',
           'status',
           'source',
@@ -47,6 +57,7 @@ service cloud.firestore {
         && data.company is string
         && data.company.size() <= 150
         && isValidEmailFormat(data.email)
+        && isValidNormalizedPhone(data.phone)
         && data.message is string
         && data.message.size() <= 5000
         && data.status == 'new'
@@ -60,6 +71,7 @@ service cloud.firestore {
           'name',
           'company',
           'email',
+          'phone',
           'message',
           'status',
           'source',
@@ -71,6 +83,7 @@ service cloud.firestore {
           'name',
           'company',
           'email',
+          'phone',
           'message',
           'status',
           'source',
@@ -84,6 +97,7 @@ service cloud.firestore {
         && data.company is string
         && data.company.size() <= 150
         && isValidEmailFormat(data.email)
+        && (data.phone == '' || isValidNormalizedPhone(data.phone))
         && data.message is string
         && data.message.size() <= 5000
         && data.internalNotes is string

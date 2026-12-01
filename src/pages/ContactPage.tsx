@@ -3,15 +3,31 @@ import { AlertCircle, CheckCircle2, Loader2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+  InternationalPhoneInput,
+  type InternationalPhoneValue,
+} from "@/components/ui/InternationalPhoneInput";
 import { Textarea } from "@/components/ui/textarea";
 import { isFirebaseConfigured } from "@/lib/firebase";
 import { submitContactSubmission } from "@/lib/firestore";
+import {
+  DEFAULT_COUNTRY_ISO2,
+  getCountryByIso2,
+} from "@/lib/phoneCountries";
 import { usePageMeta } from "@/lib/usePageMeta";
-import { validateEmail, validateFullName } from "@/lib/validation";
+import {
+  MESSAGE_MAX_LENGTH,
+  validateEmail,
+  validateFullName,
+  validateMessage,
+  validatePhoneForCountry,
+} from "@/lib/validation";
 
 interface FormErrors {
   name?: string;
   email?: string;
+  phone?: string;
+  message?: string;
 }
 
 export function ContactPage() {
@@ -23,12 +39,28 @@ export function ContactPage() {
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
   const [email, setEmail] = useState("");
+  const [phoneRaw, setPhoneRaw] = useState("");
+  const [phoneCountryIso2, setPhoneCountryIso2] = useState(
+    DEFAULT_COUNTRY_ISO2,
+  );
   const [message, setMessage] = useState("");
 
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const handlePhoneChange = (next: InternationalPhoneValue) => {
+    setPhoneRaw(next.raw);
+    setPhoneCountryIso2(next.country.iso2);
+
+    if (errors.phone) {
+      setErrors((prev) => ({
+        ...prev,
+        phone: next.valid ? undefined : next.error,
+      }));
+    }
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -39,6 +71,11 @@ export function ContactPage() {
 
     const nameCheck = validateFullName(name);
     const emailCheck = validateEmail(email);
+    const phoneCheck = validatePhoneForCountry(
+      phoneRaw,
+      getCountryByIso2(phoneCountryIso2),
+    );
+    const messageCheck = validateMessage(message);
     const nextErrors: FormErrors = {};
 
     if (!nameCheck.valid) {
@@ -46,6 +83,12 @@ export function ContactPage() {
     }
     if (!emailCheck.valid) {
       nextErrors.email = emailCheck.error;
+    }
+    if (!phoneCheck.valid) {
+      nextErrors.phone = phoneCheck.error;
+    }
+    if (!messageCheck.valid) {
+      nextErrors.message = messageCheck.error;
     }
 
     setErrors(nextErrors);
@@ -60,13 +103,16 @@ export function ContactPage() {
         name: nameCheck.normalized,
         company,
         email: emailCheck.normalized,
-        message: message.trim(),
+        phone: phoneCheck.normalized,
+        message: messageCheck.normalized,
       });
 
       setSubmitSuccess(true);
       setName("");
       setCompany("");
       setEmail("");
+      setPhoneRaw("");
+      setPhoneCountryIso2(DEFAULT_COUNTRY_ISO2);
       setMessage("");
       setErrors({});
     } catch (err) {
@@ -258,22 +304,72 @@ export function ContactPage() {
 
                 <div className="space-y-1.5">
                   <label
-                    htmlFor="contact-message"
+                    htmlFor="contact-phone"
                     className="block text-sm font-medium text-slate-800"
                   >
-                    Message{" "}
-                    <span className="text-xs font-normal text-slate-500">
-                      (Optional)
-                    </span>
+                    Phone Number <span className="text-red-600">*</span>
                   </label>
+                  <InternationalPhoneInput
+                    id="contact-phone"
+                    value={phoneRaw}
+                    countryIso2={phoneCountryIso2}
+                    disabled={submitting}
+                    error={errors.phone}
+                    onChange={handlePhoneChange}
+                  />
+                  {errors.phone && (
+                    <p
+                      id="contact-phone-error"
+                      className="text-xs font-medium text-red-600"
+                    >
+                      {errors.phone}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <label
+                      htmlFor="contact-message"
+                      className="block text-sm font-medium text-slate-800"
+                    >
+                      Message{" "}
+                      <span className="text-xs font-normal text-slate-500">
+                        (Optional)
+                      </span>
+                    </label>
+                    {message.length > 4000 && (
+                      <span className="text-xs text-slate-500">
+                        {message.length}/{MESSAGE_MAX_LENGTH}
+                      </span>
+                    )}
+                  </div>
                   <Textarea
                     id="contact-message"
                     name="message"
+                    maxLength={MESSAGE_MAX_LENGTH}
                     placeholder="How can KENZ Global Partners help your business?"
                     value={message}
-                    onChange={(e) => setMessage(e.target.value)}
+                    onChange={(e) => {
+                      setMessage(e.target.value);
+                      if (errors.message) {
+                        setErrors((prev) => ({ ...prev, message: undefined }));
+                      }
+                    }}
+                    aria-invalid={Boolean(errors.message)}
+                    aria-describedby={
+                      errors.message ? "contact-message-error" : undefined
+                    }
                     disabled={submitting}
                   />
+                  {errors.message && (
+                    <p
+                      id="contact-message-error"
+                      className="text-xs font-medium text-red-600"
+                    >
+                      {errors.message}
+                    </p>
+                  )}
                 </div>
 
                 <Button

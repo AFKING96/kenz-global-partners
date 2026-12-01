@@ -62,6 +62,7 @@ export interface ContactSubmissionInput {
   name: string;
   company: string;
   email: string;
+  phone: string;
   message: string;
 }
 
@@ -70,6 +71,7 @@ export interface ContactSubmission {
   name: string;
   company: string;
   email: string;
+  phone: string;
   message: string;
   status: SubmissionStatus;
   source: string;
@@ -82,6 +84,7 @@ export interface ImportSubmissionRecord {
   name: string;
   company: string;
   email: string;
+  phone: string;
   message: string;
   status: SubmissionStatus;
   internalNotes: string;
@@ -148,6 +151,7 @@ export async function submitContactSubmission(
     name: input.name.trim().replace(/\s+/g, " "),
     company: input.company.trim(),
     email: input.email.trim().toLowerCase(),
+    phone: input.phone.trim(),
     message: input.message.trim(),
     status: "new",
     source: "website",
@@ -156,8 +160,8 @@ export async function submitContactSubmission(
 }
 
 /**
- * Fetches all contact submissions once and sorts newest first in memory so
- * manually seeded documents without a `createdAt` field are also included.
+ * Fetches all contact submissions once and sorts newest first in memory.
+ * Safely defaults missing `phone` on older documents to `""`.
  */
 export async function fetchContactSubmissions(): Promise<ContactSubmission[]> {
   if (!db) {
@@ -175,6 +179,7 @@ export async function fetchContactSubmissions(): Promise<ContactSubmission[]> {
       name: typeof data.name === "string" ? data.name : "",
       company: typeof data.company === "string" ? data.company : "",
       email: typeof data.email === "string" ? data.email : "",
+      phone: typeof data.phone === "string" ? data.phone : "",
       message: typeof data.message === "string" ? data.message : "",
       status: normalizeStatus(data.status),
       source: typeof data.source === "string" ? data.source : "website",
@@ -246,6 +251,7 @@ export async function importContactSubmissionsBatch(
         name: record.name.trim().replace(/\s+/g, " "),
         company: record.company.trim(),
         email: record.email.trim().toLowerCase(),
+        phone: record.phone.trim(),
         message: record.message.trim(),
         status: record.status,
         source: "import",

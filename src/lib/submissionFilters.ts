@@ -10,7 +10,7 @@ export interface SubmissionFilterParams {
 }
 
 /**
- * Filters the complete submissions dataset across name, company, email,
+ * Filters the complete submissions dataset across name, company, email, phone,
  * status, and submission date.
  */
 export function filterSubmissions(
@@ -18,6 +18,11 @@ export function filterSubmissions(
   params: SubmissionFilterParams,
 ): ContactSubmission[] {
   const normalizedQuery = params.searchQuery.trim().toLocaleLowerCase();
+  const queryDigits = normalizedQuery.replace(/\D/g, "");
+  const queryEgLocalDigits =
+    queryDigits.startsWith("0") && queryDigits.length >= 4
+      ? queryDigits.slice(1)
+      : "";
   const now = params.now ?? new Date();
   const startOfToday = new Date(
     now.getFullYear(),
@@ -40,7 +45,15 @@ export function filterSubmissions(
         .toLocaleLowerCase()
         .includes(normalizedQuery);
 
-      if (!nameMatch && !companyMatch && !emailMatch) {
+      const phoneLower = (sub.phone ?? "").trim().toLocaleLowerCase();
+      const phoneDigits = phoneLower.replace(/\D/g, "");
+      const phoneMatch =
+        phoneLower.includes(normalizedQuery) ||
+        (queryDigits.length >= 3 && phoneDigits.includes(queryDigits)) ||
+        (queryEgLocalDigits.length >= 3 &&
+          phoneDigits.includes(`20${queryEgLocalDigits}`));
+
+      if (!nameMatch && !companyMatch && !emailMatch && !phoneMatch) {
         return false;
       }
     }
@@ -89,4 +102,3 @@ export function paginateSubmissions<T>(
     totalPages,
   };
 }
-

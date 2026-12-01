@@ -21,7 +21,11 @@ export const firebaseConfig = {
   appId: readEnv(env.VITE_FIREBASE_APP_ID),
 };
 
-export const ADMIN_UID = readEnv(env.VITE_FIREBASE_ADMIN_UID) ?? "";
+// Preserve the explicitly authorized KENZ administrator UID as fallback when
+// VITE_FIREBASE_ADMIN_UID is not explicitly set in deployment environment vars.
+export const AUTHORIZED_ADMIN_UID = "IWqbk1piz4Yf87f63bNLbdeYYKu1";
+export const ADMIN_UID =
+  readEnv(env.VITE_FIREBASE_ADMIN_UID) || AUTHORIZED_ADMIN_UID;
 
 export const isFirebaseConfigured = Boolean(
   firebaseConfig.apiKey &&

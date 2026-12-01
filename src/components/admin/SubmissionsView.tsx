@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import {
+  Check,
   ChevronLeft,
   ChevronRight,
+  Copy,
   Download,
   Eye,
   Inbox,
   Loader2,
+  MessageCircle,
+  Phone,
   Search,
   Upload,
   X,
@@ -28,6 +32,7 @@ import {
   type DateFilter,
 } from "@/lib/submissionFilters";
 import { cn } from "@/lib/utils";
+import { getPhoneActionLinks } from "@/lib/validation";
 
 interface SubmissionsViewProps {
   submissions: ContactSubmission[];
@@ -91,12 +96,20 @@ export function SubmissionsView({
   const [draftNotes, setDraftNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [copiedPhone, setCopiedPhone] = useState(false);
+
+  const phoneActions = useMemo(
+    () =>
+      activeSubmission ? getPhoneActionLinks(activeSubmission.phone) : null,
+    [activeSubmission],
+  );
 
   useEffect(() => {
     if (activeSubmission) {
       setDraftStatus(activeSubmission.status);
       setDraftNotes(activeSubmission.internalNotes);
       setSaveError(null);
+      setCopiedPhone(false);
     }
   }, [activeSubmission]);
 
@@ -148,6 +161,7 @@ export function SubmissionsView({
       "Name",
       "Company",
       "Email",
+      "Phone",
       "Message",
       "Status",
       "Source",
@@ -158,6 +172,7 @@ export function SubmissionsView({
       escapeCsvCell(sub.name),
       escapeCsvCell(sub.company),
       escapeCsvCell(sub.email),
+      escapeCsvCell(sub.phone),
       escapeCsvCell(sub.message),
       escapeCsvCell(getStatusMeta(sub.status).label),
       escapeCsvCell(sub.source),
@@ -236,8 +251,8 @@ export function SubmissionsView({
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <Input
                 type="text"
-                aria-label="Search submissions by name, company, or email"
-                placeholder="Search by name, company, or email..."
+                aria-label="Search submissions by name, company, email, or phone"
+                placeholder="Search by name, company, email, or phone..."
                 className="pl-9 pr-9"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -361,6 +376,7 @@ export function SubmissionsView({
                   <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-semibold uppercase tracking-wider text-slate-500">
                     <th className="px-4 py-3">Name</th>
                     <th className="px-4 py-3">Company</th>
+                    <th className="px-4 py-3">Phone</th>
                     <th className="px-4 py-3">Email</th>
                     <th className="px-4 py-3">Message</th>
                     <th className="px-4 py-3">Date</th>
@@ -381,6 +397,9 @@ export function SubmissionsView({
                         </td>
                         <td className="whitespace-nowrap px-4 py-3.5 text-slate-600">
                           {sub.company || "—"}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3.5 text-slate-700">
+                          {sub.phone || "—"}
                         </td>
                         <td className="whitespace-nowrap px-4 py-3.5 text-slate-600">
                           {sub.email || "—"}
@@ -518,6 +537,72 @@ export function SubmissionsView({
                     </div>
                     <div className="mt-0.5 text-xs text-slate-700">
                       {formatDisplayDate(activeSubmission.createdAt)}
+                    </div>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <div className="text-xs font-medium text-slate-500">
+                      Phone Number
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-sm font-medium text-slate-900">
+                        {activeSubmission.phone || "—"}
+                      </span>
+                      {phoneActions && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                await navigator.clipboard.writeText(
+                                  activeSubmission.phone,
+                                );
+                                setCopiedPhone(true);
+                                onToast("success", "Phone number copied");
+                                window.setTimeout(
+                                  () => setCopiedPhone(false),
+                                  2000,
+                                );
+                              } catch {
+                                onToast(
+                                  "error",
+                                  "Unable to copy phone number",
+                                );
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 shadow-sm transition-colors hover:bg-slate-50 hover:text-[#08172E]"
+                          >
+                            {copiedPhone ? (
+                              <>
+                                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                <span>Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3.5 w-3.5" />
+                                <span>Copy</span>
+                              </>
+                            )}
+                          </button>
+
+                          <a
+                            href={phoneActions.telHref}
+                            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-[#08172E] shadow-sm transition-colors hover:bg-slate-50"
+                          >
+                            <Phone className="h-3.5 w-3.5" />
+                            <span>Call</span>
+                          </a>
+
+                          <a
+                            href={phoneActions.whatsappHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800 shadow-sm transition-colors hover:bg-emerald-100"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" />
+                            <span>WhatsApp</span>
+                          </a>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>

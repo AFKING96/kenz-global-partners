@@ -53,6 +53,12 @@ const FIELD_DEFINITIONS: {
     helper: "Used for validation and duplicate detection",
   },
   {
+    key: "phone",
+    label: "Phone",
+    required: false,
+    helper: "Optional Egyptian or international phone number",
+  },
+  {
     key: "company",
     label: "Company",
     required: false,
@@ -101,6 +107,7 @@ export function ImportCsvModal({
     name: "",
     company: "",
     email: "",
+    phone: "",
     message: "",
     date: "",
     status: "",
@@ -151,6 +158,7 @@ export function ImportCsvModal({
       name: "",
       company: "",
       email: "",
+      phone: "",
       message: "",
       date: "",
       status: "",
@@ -238,6 +246,7 @@ export function ImportCsvModal({
       name: r.name,
       company: r.company,
       email: r.email,
+      phone: r.phone,
       message: r.message,
       status: r.status,
       internalNotes: r.internalNotes,
@@ -590,6 +599,7 @@ export function ImportCsvModal({
                       <th className="px-3 py-2.5">Name</th>
                       <th className="px-3 py-2.5">Company</th>
                       <th className="px-3 py-2.5">Email</th>
+                      <th className="px-3 py-2.5">Phone</th>
                       <th className="px-3 py-2.5">Date</th>
                       <th className="px-3 py-2.5">Status</th>
                       <th className="px-3 py-2.5">Validation Result</th>
@@ -611,6 +621,9 @@ export function ImportCsvModal({
                           </td>
                           <td className="px-3 py-2.5 text-slate-600">
                             {row.email || "—"}
+                          </td>
+                          <td className="px-3 py-2.5 text-slate-600">
+                            {row.phone || "—"}
                           </td>
                           <td className="px-3 py-2.5">
                             {row.parsedDate ? (

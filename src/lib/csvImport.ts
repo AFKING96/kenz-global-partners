@@ -1,10 +1,11 @@
 import type { ContactSubmission, SubmissionStatus } from "@/lib/firestore";
-import { normalizeEmail, validateEmail } from "@/lib/validation";
+import { normalizeEmail, validateEmail, validatePhone } from "@/lib/validation";
 
 export type CsvFieldKey =
   | "name"
   | "company"
   | "email"
+  | "phone"
   | "message"
   | "date"
   | "status"
@@ -25,6 +26,7 @@ export interface ValidatedCsvRow {
   company: string;
   email: string;
   normalizedEmail: string;
+  phone: string;
   message: string;
   parsedDate: Date | null;
   usedFallbackDate: boolean;
@@ -78,6 +80,21 @@ const HEADER_ALIASES: Record<CsvFieldKey, string[]> = {
     "work email",
     "البريد",
     "البريد الإلكتروني",
+  ],
+  phone: [
+    "phone",
+    "phone number",
+    "phonenumber",
+    "mobile",
+    "mobile number",
+    "telephone",
+    "tel",
+    "whatsapp",
+    "contact number",
+    "رقم الهاتف",
+    "الهاتف",
+    "الجوال",
+    "الموبايل",
   ],
   message: [
     "message",
@@ -237,6 +254,7 @@ export function autoDetectColumnMapping(headers: string[]): ColumnMapping {
     name: "",
     company: "",
     email: "",
+    phone: "",
     message: "",
     date: "",
     status: "",
@@ -372,6 +390,8 @@ export function buildCsvImportPreview(
     const emailRaw = mapping.email ? (rawRow[mapping.email] ?? "").trim() : "";
     const emailCheck = validateEmail(emailRaw);
     const normalizedEmailValue = emailCheck.normalized;
+    const phoneRaw = mapping.phone ? (rawRow[mapping.phone] ?? "").trim() : "";
+    const phoneCheck = validatePhone(phoneRaw, { required: false });
     const message = mapping.message
       ? (rawRow[mapping.message] ?? "").trim()
       : "";
@@ -396,6 +416,10 @@ export function buildCsvImportPreview(
       validationErrors.push("Missing required Email");
     } else if (!emailCheck.valid) {
       validationErrors.push("Invalid email format");
+    }
+
+    if (phoneRaw && !phoneCheck.valid) {
+      validationErrors.push("Invalid phone number");
     }
 
     if (company.length > 150) {
@@ -437,6 +461,7 @@ export function buildCsvImportPreview(
       company,
       email: normalizedEmailValue || emailRaw,
       normalizedEmail: normalizedEmailValue,
+      phone: phoneCheck.valid ? phoneCheck.normalized : phoneRaw,
       message,
       parsedDate,
       usedFallbackDate,

@@ -260,7 +260,7 @@ export function OverviewView({
                         )}
                       </div>
                       <p className="mt-0.5 truncate text-xs text-slate-600">
-                        {sub.message}
+                        {sub.message || sub.phone || sub.email}
                       </p>
                     </div>
 

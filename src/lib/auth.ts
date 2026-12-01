@@ -10,7 +10,6 @@ import { ADMIN_UID, auth } from "@/lib/firebase";
 
 export function isAuthorizedAdmin(user: User | null): boolean {
   if (!user) return false;
-  if (!ADMIN_UID) return true;
   return user.uid === ADMIN_UID;
 }
 
@@ -20,7 +19,7 @@ export async function loginAdmin(
 ): Promise<User> {
   if (!auth) {
     throw new Error(
-      "Firebase Authentication is not configured. Check your .env variables.",
+      "Firebase Authentication is not configured. Check your .env or Vercel environment variables.",
     );
   }
 
@@ -30,7 +29,7 @@ export async function loginAdmin(
     password,
   );
 
-  if (ADMIN_UID && credential.user.uid !== ADMIN_UID) {
+  if (credential.user.uid !== ADMIN_UID) {
     await signOut(auth);
     throw new Error(
       "This account is not authorized to access the KENZ Admin Dashboard.",
@@ -61,4 +60,3 @@ export function subscribeToAuthChanges(
   }
   return onAuthStateChanged(auth, callback);
 }
-
