@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { BrowserRouter, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { Analytics } from "@vercel/analytics/react";
 import { MotionConfig } from "motion/react";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
@@ -52,6 +53,7 @@ export function App() {
           </Route>
           <Route path="/admin/*" element={<AdminPage />} />
         </Routes>
+        <Analytics />
       </BrowserRouter>
     </MotionConfig>
   );
