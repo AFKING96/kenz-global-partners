@@ -7,6 +7,7 @@ import { Navbar } from "@/components/Navbar";
 import { AboutPage } from "@/pages/AboutPage";
 import { AdminPage } from "@/pages/AdminPage";
 import { ContactPage } from "@/pages/ContactPage";
+import { ExecutivesPage } from "@/pages/ExecutivesPage";
 import { HomePage } from "@/pages/HomePage";
 import { ServicesPage } from "@/pages/ServicesPage";
 
@@ -29,7 +30,7 @@ function ScrollHandler() {
 
 function PublicLayout() {
   return (
-    <div className="flex min-h-screen flex-col bg-white text-slate-900">
+    <div className="flex min-h-screen flex-col bg-[#F5F2EA] text-[#0B1426]">
       <Navbar />
       <main className="flex-1">
         <Outlet />
@@ -47,8 +48,9 @@ export function App() {
         <Routes>
           <Route element={<PublicLayout />}>
             <Route path="/" element={<HomePage />} />
-            <Route path="/about" element={<AboutPage />} />
             <Route path="/services" element={<ServicesPage />} />
+            <Route path="/executives" element={<ExecutivesPage />} />
+            <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
           </Route>
           <Route path="/admin/*" element={<AdminPage />} />

@@ -32,3 +32,19 @@
     background-color: hsl(var(--background));
   }
 }
+
+@layer utilities {
+  .kenz-pitch-grid {
+    background-image:
+      linear-gradient(to right, rgba(198, 161, 91, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(198, 161, 91, 0.06) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .kenz-pitch-grid-light {
+    background-image:
+      linear-gradient(to right, rgba(11, 20, 38, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(11, 20, 38, 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+}

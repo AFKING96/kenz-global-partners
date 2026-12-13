@@ -1,162 +1,217 @@
-export interface ServiceCardItem {
+export interface FeaturedServiceItem {
   id: string;
   number: string;
   title: string;
   description: string;
-  aboutShortDescription: string;
-  iconName: "users" | "laptop" | "layers";
 }
 
-export interface RemoteTeamCategory {
+export interface FullServiceItem {
+  id: string;
   number: string;
   title: string;
   description: string;
-  iconName: "headphones" | "briefcase" | "clipboard" | "calculator" | "code";
+  roles?: string[];
+  focusLabel: string;
 }
 
-export interface WorkStep {
+export interface SearchProcessStep {
   step: string;
   title: string;
   description: string;
 }
 
-export interface ValueItem {
+export interface PrincipleItem {
+  number: string;
   title: string;
   description: string;
-  iconName: "shield" | "award" | "globe" | "handshake";
 }
 
-export const WHAT_WE_DO_SERVICES: ServiceCardItem[] = [
+export interface ExecutivePromiseItem {
+  number: string;
+  title: string;
+  description: string;
+}
+
+export const HERO_ROLE_PILLARS: string[] = [
+  "Sporting Directors",
+  "Technical Directors",
+  "Heads of Recruitment",
+];
+
+export const FEATURED_SERVICES: FeaturedServiceItem[] = [
   {
-    id: "recruitment",
+    id: "executive-search",
     number: "01",
-    title: "Recruitment",
+    title: "Executive Search",
     description:
-      "International and local hiring for the roles your business needs.",
-    aboutShortDescription: "International and local hiring.",
-    iconName: "users",
+      "Sporting directors, technical directors, heads of recruitment, academy directors and football operations leaders.",
   },
   {
-    id: "remote-workforce",
+    id: "confidential-succession",
     number: "02",
-    title: "Remote Workforce Solutions",
+    title: "Confidential Succession",
     description:
-      "Dedicated international remote teams, built around your company.",
-    aboutShortDescription: "Dedicated international remote teams.",
-    iconName: "laptop",
+      "Quietly identifying the right successor while your current leader is still in the role.",
   },
   {
-    id: "business-expansion",
+    id: "leadership-assessment",
     number: "03",
-    title: "Business Expansion",
+    title: "Leadership Assessment",
     description:
-      "Support to enter new markets, set up locally and find partners.",
-    aboutShortDescription: "Entering and establishing in new markets.",
-    iconName: "layers",
+      "Independent, evidence-based evaluation of your shortlist or internal candidates.",
   },
 ];
 
-export const REMOTE_TEAMS_WE_BUILD: RemoteTeamCategory[] = [
+export const ALL_SERVICES: FullServiceItem[] = [
   {
+    id: "executive-search",
     number: "01",
-    title: "Customer Support",
-    description: "Help your customers across channels and time zones.",
-    iconName: "headphones",
+    title: "Executive Search",
+    focusLabel: "Retained Mandate",
+    description:
+      "Retained searches for the leaders of your football operation. Each search includes a full market map, evidence-based candidate profiles and support through to appointment.",
+    roles: [
+      "Sporting Director / Director of Football",
+      "Technical Director",
+      "Head of Recruitment",
+      "Academy Director",
+      "Football Operations and General Management roles",
+    ],
   },
   {
+    id: "confidential-succession",
     number: "02",
-    title: "Sales & Business Development",
-    description: "Find leads and open new opportunities.",
-    iconName: "briefcase",
+    title: "Confidential Succession",
+    focusLabel: "Discreet Planning",
+    description:
+      "Need to plan for a change before it becomes public? We identify and approach candidates discreetly, so you are ready to act the moment you decide.",
   },
   {
+    id: "leadership-assessment",
     number: "03",
-    title: "Virtual Assistants",
-    description: "Keep daily administration organized.",
-    iconName: "clipboard",
+    title: "Leadership Assessment",
+    focusLabel: "Objective Evaluation",
+    description:
+      "Already have candidates in mind, or an internal option? We provide an independent, evidence-based assessment of each person's record and fit for your club.",
   },
   {
+    id: "department-design",
     number: "04",
-    title: "Finance, Accounting & IT",
-    description: "Support your core business operations.",
-    iconName: "calculator",
+    title: "Football Department Design",
+    focusLabel: "Structural Alignment",
+    description:
+      "Building or restructuring your football department? We help define the leadership structure, roles and responsibilities, then find the people to lead it.",
   },
   {
+    id: "interim-leadership",
     number: "05",
-    title: "Engineering & Technical Support",
-    description: "Add technical skills to your projects.",
-    iconName: "code",
+    title: "Interim Leadership",
+    focusLabel: "Continuity & Transition",
+    description:
+      "When a key leader leaves mid-season, we place experienced interim executives to protect your plans while the permanent search runs.",
   },
 ];
 
-export const SERVICES_PAGE_REMOTE_CATEGORIES: string[] = [
-  "Customer Support Teams",
-  "Sales & Business Development",
-  "Virtual Assistants",
-  "Finance, Accounting & IT",
-  "Engineering & Technical Support",
+export const WHY_KENZ_CARDS: PrincipleItem[] = [
+  {
+    number: "01",
+    title: "Evidence, not reputation",
+    description:
+      "Every candidate comes with a record of their decisions: signings, sales, academy promotions and results against budget.",
+  },
+  {
+    number: "02",
+    title: "Complete discretion",
+    description:
+      "Searches are run confidentially, from first call to announcement.",
+  },
+  {
+    number: "03",
+    title: "Senior roles only",
+    description:
+      "We work exclusively on the appointments that shape a club's future.",
+  },
 ];
 
-export const HOW_WE_WORK_STEPS: WorkStep[] = [
+export const SEARCH_PROCESS_STEPS: SearchProcessStep[] = [
   {
     step: "01",
-    title: "Understand",
-    description: "We learn about your business and what you need.",
+    title: "Brief",
+    description:
+      "We learn your club's ambition, budget, structure and playing philosophy.",
   },
   {
     step: "02",
-    title: "Search",
-    description: "We look for suitable people or partners.",
+    title: "Market Map",
+    description:
+      "We identify every credible candidate, including those not actively looking.",
   },
   {
     step: "03",
-    title: "Select",
-    description: "You review a shortlist and choose.",
+    title: "Evidence Profiles",
+    description: "We assess each candidate's track record in detail.",
   },
   {
     step: "04",
-    title: "Support",
-    description: "We stay with you as work begins.",
+    title: "Shortlist",
+    description:
+      "You receive a focused shortlist with full profiles and our recommendation.",
+  },
+  {
+    step: "05",
+    title: "Appointment",
+    description:
+      "We support interviews, negotiation and the first months in post.",
   },
 ];
 
-export const WHY_KENZ_VALUES: ValueItem[] = [
+export const EXECUTIVE_NETWORK_ROLES: string[] = [
+  "Sporting Directors",
+  "Directors of Football",
+  "Technical Directors",
+  "Heads of Recruitment",
+  "Academy Directors",
+  "Senior Football Operations Leaders",
+];
+
+export const EXECUTIVE_PROMISES: ExecutivePromiseItem[] = [
   {
-    title: "Trust",
-    description: "Honest and transparent with clients and candidates.",
-    iconName: "shield",
+    number: "01",
+    title: "Confidential",
+    description: "Your details are never shared without your permission.",
   },
   {
-    title: "Quality",
-    description: "The right match, not just a fast one.",
-    iconName: "award",
+    number: "02",
+    title: "Free",
+    description: "Executives never pay us.",
   },
   {
-    title: "Partnership",
-    description: "Your long-term success is our goal.",
-    iconName: "handshake",
+    number: "03",
+    title: "Senior Only",
+    description:
+      "We contact you only about leadership roles that match your experience.",
   },
 ];
 
-export const ABOUT_VALUES: ValueItem[] = [
+export const ABOUT_VALUES: PrincipleItem[] = [
   {
-    title: "Trust",
-    description: "We are honest and transparent with clients and candidates.",
-    iconName: "shield",
+    number: "01",
+    title: "Discretion",
+    description: "Confidentiality in every search.",
   },
   {
-    title: "Quality",
-    description: "We focus on the right match, not just a fast one.",
-    iconName: "award",
+    number: "02",
+    title: "Evidence",
+    description: "Decisions backed by real records, not reputation alone.",
   },
   {
-    title: "Global View, Local Knowledge",
-    description: "We work to understand each market we serve.",
-    iconName: "globe",
+    number: "03",
+    title: "Integrity",
+    description: "Honest advice for clubs and candidates.",
   },
   {
+    number: "04",
     title: "Partnership",
-    description: "Our clients' long-term success is our goal.",
-    iconName: "handshake",
+    description: "We measure success by how our appointments perform.",
   },
 ];

@@ -1,56 +1,40 @@
 import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import {
-  Award,
-  Briefcase,
-  Calculator,
-  ClipboardList,
-  Code2,
-  Handshake,
-  Headphones,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight, Compass, FileCheck2, Lock, Shield } from "lucide-react";
 import { motion } from "motion/react";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FinalCtaBanner } from "@/components/FinalCtaBanner";
 import {
-  HOW_WE_WORK_STEPS,
-  REMOTE_TEAMS_WE_BUILD,
-  WHY_KENZ_VALUES,
+  FEATURED_SERVICES,
+  SEARCH_PROCESS_STEPS,
+  WHY_KENZ_CARDS,
 } from "@/data/siteContent";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const TEAM_ICONS = {
-  headphones: Headphones,
-  briefcase: Briefcase,
-  clipboard: ClipboardList,
-  calculator: Calculator,
-  code: Code2,
-};
-
-const VALUE_ICONS = {
-  shield: ShieldCheck,
-  award: Award,
-  handshake: Handshake,
-  globe: ShieldCheck,
-};
+const WHY_ICONS = [FileCheck2, Lock, Shield];
 
 export function HomeSections() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced) return;
+
     const ctx = gsap.context(() => {
-      gsap.from(".work-step-card", {
+      gsap.from(".search-step-card", {
         scrollTrigger: {
-          trigger: ".work-steps-grid",
-          start: "top 85%",
+          trigger: ".search-steps-grid",
+          start: "top 84%",
           once: true,
         },
         y: 18,
         opacity: 0,
-        duration: 0.5,
+        duration: 0.55,
         stagger: 0.09,
         ease: "power2.out",
       });
@@ -61,121 +45,109 @@ export function HomeSections() {
 
   return (
     <div ref={containerRef}>
-      {/* SECTION 03 — REMOTE TEAMS WE BUILD */}
-      <section id="remote-teams" className="bg-white py-16 sm:py-20">
+      {/* SECTION A — FEATURED SERVICES (Warm Cream Surface) */}
+      <section className="border-b border-[#0B1426]/10 bg-[#F5F2EA] py-16 sm:py-20 lg:py-24">
         <div className="mx-auto max-w-[1220px] px-5 sm:px-8">
-          <div className="max-w-2xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#355070]">
-              Remote Workforce Solutions
-            </p>
-            <h2 className="mt-2 font-display text-[30px] font-bold leading-tight tracking-[-0.02em] text-[#0B1D3A] sm:text-[34px]">
-              Remote teams we build
-            </h2>
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div className="max-w-2xl">
+              <div className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A8843F]">
+                <span className="h-[1.5px] w-6 bg-[#C6A15B]" />
+                <span>ADVISORY &amp; MANDATES</span>
+              </div>
+              <h2 className="mt-3 font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-[#0B1426] sm:text-[34px]">
+                Featured Services
+              </h2>
+            </div>
+
+            <Link
+              to="/services"
+              className="group inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#0B1426] transition-colors hover:text-[#A8843F]"
+            >
+              <span>All five services</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </Link>
           </div>
 
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {REMOTE_TEAMS_WE_BUILD.map((team, idx) => {
-              const Icon = TEAM_ICONS[team.iconName];
-              return (
-                <motion.div
-                  key={team.number}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.45, delay: idx * 0.06 }}
-                >
-                  <Card className="h-full border-slate-200/85 bg-white shadow-sm transition-shadow hover:shadow-card">
-                    <CardHeader className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <Icon className="h-7 w-7 stroke-[1.5] text-[#0E264A]" />
-                        <span className="font-display text-xs font-bold tracking-widest text-slate-400">
-                          {team.number}
-                        </span>
-                      </div>
-                      <CardTitle className="text-[16.5px] font-bold text-[#0B1D3A]">
-                        {team.title}
-                      </CardTitle>
-                      <CardDescription className="text-[13.5px] text-slate-600">
-                        {team.description}
-                      </CardDescription>
-                    </CardHeader>
-                  </Card>
-                </motion.div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 04 — HOW WE WORK */}
-      <section className="border-y border-slate-200/80 bg-slate-50/70 py-16 sm:py-20">
-        <div className="mx-auto max-w-[1220px] px-5 sm:px-8">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#355070]">
-              Our Process
-            </p>
-            <h2 className="mt-2 font-display text-[30px] font-bold tracking-[-0.02em] text-[#0B1D3A] sm:text-[34px]">
-              How we work
-            </h2>
-          </div>
-
-          <div className="work-steps-grid mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {HOW_WE_WORK_STEPS.map((item) => (
-              <Card
-                key={item.step}
-                className="work-step-card border-slate-200/90 bg-white shadow-sm"
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {FEATURED_SERVICES.map((service, idx) => (
+              <motion.div
+                key={service.id}
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.45, delay: idx * 0.07 }}
               >
-                <CardHeader>
-                  <span className="font-display text-xs font-bold tracking-widest text-[#1B4272]">
-                    STEP {item.step}
-                  </span>
-                  <CardTitle className="pt-2 text-lg text-[#0B1D3A]">
-                    {item.title}
-                  </CardTitle>
-                  <CardDescription className="text-[13.5px]">
-                    {item.description}
-                  </CardDescription>
-                </CardHeader>
-              </Card>
+                <Link
+                  to={`/services#${service.id}`}
+                  className="group relative flex h-full flex-col justify-between overflow-hidden rounded-md border border-[#0B1426]/12 bg-white p-7 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C6A15B]/70 hover:shadow-executive"
+                >
+                  <span className="absolute inset-x-0 top-0 h-[2px] bg-[#C6A15B] opacity-40 transition-opacity duration-200 group-hover:opacity-100" />
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="font-display text-xs font-bold tracking-[0.18em] text-[#A8843F]">
+                        {service.number}
+                      </span>
+                      <Compass className="h-4 w-4 text-[#0B1426]/35 transition-colors group-hover:text-[#C6A15B]" />
+                    </div>
+                    <h3 className="mt-5 font-display text-xl font-bold tracking-tight text-[#0B1426]">
+                      {service.title}
+                    </h3>
+                    <p className="mt-3 text-[14.5px] leading-relaxed text-[#0B1426]/72">
+                      {service.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-6 flex items-center gap-2 border-t border-[#0B1426]/8 pt-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#0B1426] group-hover:text-[#A8843F]">
+                    <span>Explore mandate</span>
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                  </div>
+                </Link>
+              </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* SECTION 05 — WHY KENZ */}
-      <section className="bg-white py-16 sm:py-20">
+      {/* SECTION B — WHY KENZ (White Editorial Surface) */}
+      <section className="bg-white py-16 sm:py-20 lg:py-24">
         <div className="mx-auto max-w-[1220px] px-5 sm:px-8">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#355070]">
-              Our Commitment
-            </p>
-            <h2 className="mt-2 font-display text-[30px] font-bold tracking-[-0.02em] text-[#0B1D3A] sm:text-[34px]">
+          <div className="max-w-2xl">
+            <div className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A8843F]">
+              <span className="h-[1.5px] w-6 bg-[#C6A15B]" />
+              <span>OUR STANDARD</span>
+            </div>
+            <h2 className="mt-3 font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-[#0B1426] sm:text-[34px]">
               Why KENZ
             </h2>
           </div>
 
           <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {WHY_KENZ_VALUES.map((value, idx) => {
-              const Icon = VALUE_ICONS[value.iconName];
+            {WHY_KENZ_CARDS.map((card, idx) => {
+              const Icon = WHY_ICONS[idx % WHY_ICONS.length];
               return (
                 <motion.div
-                  key={value.title}
-                  initial={{ opacity: 0, y: 16 }}
+                  key={card.title}
+                  initial={{ opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.25 }}
                   transition={{ duration: 0.45, delay: idx * 0.08 }}
+                  className="flex h-full flex-col rounded-md border border-[#0B1426]/12 bg-[#F5F2EA]/45 p-7 transition-colors hover:border-[#C6A15B]/60 hover:bg-[#F5F2EA]/75"
                 >
-                  <Card className="h-full border-slate-200/90 bg-white shadow-sm">
-                    <CardHeader className="space-y-3">
-                      <Icon className="h-7 w-7 stroke-[1.5] text-[#0E264A]" />
-                      <CardTitle className="text-lg text-[#0B1D3A]">
-                        {value.title}
-                      </CardTitle>
-                      <CardDescription className="text-[14px]">
-                        {value.description}
-                      </CardDescription>
-                    </CardHeader>
-                  </Card>
+                  <div className="flex items-center justify-between">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-sm border border-[#C6A15B]/35 bg-[#0B1426] text-[#C6A15B]">
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <span className="font-display text-xs font-bold tracking-[0.16em] text-[#0B1426]/40">
+                      {card.number}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-6 font-display text-lg font-bold tracking-tight text-[#0B1426]">
+                    {card.title}
+                  </h3>
+                  <p className="mt-2.5 text-[14.5px] leading-relaxed text-[#0B1426]/72">
+                    {card.description}
+                  </p>
                 </motion.div>
               );
             })}
@@ -183,12 +155,78 @@ export function HomeSections() {
         </div>
       </section>
 
-      {/* SECTION 06 — FINAL CTA */}
+      {/* SECTION C — HOW A SEARCH WORKS (Navy 900 Pitch Process) */}
+      <section className="relative overflow-hidden border-t border-[#C6A15B]/20 bg-[#0B1426] py-16 text-[#F5F2EA] sm:py-20 lg:py-24">
+        <div className="kenz-pitch-grid pointer-events-none absolute inset-0 opacity-35" />
+
+        <div className="relative z-10 mx-auto max-w-[1220px] px-5 sm:px-8">
+          <div className="max-w-2xl">
+            <div className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#D9BC80]">
+              <span className="h-[1.5px] w-6 bg-[#C6A15B]" />
+              <span>SEARCH ARCHITECTURE</span>
+            </div>
+            <h2 className="mt-3 font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-[#F5F2EA] sm:text-[34px]">
+              How a Search Works
+            </h2>
+          </div>
+
+          <div className="search-steps-grid relative mt-12">
+            {/* Desktop connecting line */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-6 right-6 top-6 hidden h-[1px] bg-gradient-to-r from-[#C6A15B]/30 via-[#C6A15B]/55 to-[#C2FF47]/65 lg:block"
+            />
+
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+              {SEARCH_PROCESS_STEPS.map((item, idx) => {
+                const isFinal = idx === SEARCH_PROCESS_STEPS.length - 1;
+                return (
+                  <div
+                    key={item.step}
+                    className="search-step-card relative flex flex-col rounded-md border border-[#C6A15B]/25 bg-[#070E1C]/85 p-6 backdrop-blur-sm transition-colors hover:border-[#C6A15B]/65"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span
+                        className={
+                          isFinal
+                            ? "inline-flex h-7 items-center rounded-sm bg-[#C2FF47] px-2.5 font-display text-[11px] font-bold tracking-[0.14em] text-[#070E1C]"
+                            : "inline-flex h-7 items-center rounded-sm border border-[#C6A15B]/40 bg-[#101C35] px-2.5 font-display text-[11px] font-bold tracking-[0.14em] text-[#D9BC80]"
+                        }
+                      >
+                        {item.step}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={
+                          isFinal
+                            ? "h-2 w-2 rounded-full bg-[#C2FF47]"
+                            : "h-1.5 w-1.5 rounded-full bg-[#C6A15B]/60"
+                        }
+                      />
+                    </div>
+
+                    <h3 className="mt-5 font-display text-[17px] font-bold text-[#F5F2EA]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-[13.5px] leading-relaxed text-[#F5F2EA]/72">
+                      {item.description}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION D — FINAL CTA (Warm Cream contrast before Navy 950 Footer) */}
       <FinalCtaBanner
-        heading="Planning to grow?"
-        description="We help companies hire, build remote teams and enter new markets."
+        surface="cream"
+        heading="Planning a leadership change?"
+        description="Every conversation is confidential."
+        ctaLabel="DISCUSS A SEARCH"
+        ctaTo="/contact"
       />
     </div>
   );
 }
-

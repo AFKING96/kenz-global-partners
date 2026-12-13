@@ -1,23 +1,19 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Laptop, Layers, Users } from "lucide-react";
+import { ArrowRight, ClipboardCheck, Compass, Shield } from "lucide-react";
 import { motion } from "motion/react";
-import { WHAT_WE_DO_SERVICES } from "@/data/siteContent";
+import { FEATURED_SERVICES } from "@/data/siteContent";
 
-const CARD_ICONS = {
-  users: Users,
-  laptop: Laptop,
-  layers: Layers,
-};
+const CARD_ICONS = [Compass, Shield, ClipboardCheck];
 
 export function ServiceCardsStrip() {
   return (
     <section
-      aria-label="What we do"
+      aria-label="Featured services"
       className="relative z-20 -mt-12 px-5 sm:-mt-14 sm:px-8"
     >
       <div className="mx-auto grid max-w-[1220px] gap-5 md:grid-cols-3 lg:gap-6">
-        {WHAT_WE_DO_SERVICES.map((service, index) => {
-          const Icon = CARD_ICONS[service.iconName];
+        {FEATURED_SERVICES.map((service, index) => {
+          const Icon = CARD_ICONS[index % CARD_ICONS.length];
           return (
             <motion.div
               key={service.id}

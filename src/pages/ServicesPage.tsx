@@ -1,18 +1,27 @@
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, CheckCircle2, Globe2, Laptop, Layers, MapPin, Users } from "lucide-react";
+import {
+  ArrowRight,
+  Building2,
+  CheckCircle2,
+  ClipboardCheck,
+  Clock,
+  Compass,
+  Shield,
+} from "lucide-react";
 import { FinalCtaBanner } from "@/components/FinalCtaBanner";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { SERVICES_PAGE_REMOTE_CATEGORIES } from "@/data/siteContent";
+import { ALL_SERVICES } from "@/data/siteContent";
 import { usePageMeta } from "@/lib/usePageMeta";
+import { cn } from "@/lib/utils";
+
+const SERVICE_ICONS = [Compass, Shield, ClipboardCheck, Building2, Clock];
 
 export function ServicesPage() {
   const { hash } = useLocation();
 
   usePageMeta(
     "Our Services | KENZ Global Partners",
-    "Recruitment, Remote Workforce Solutions, and Business Expansion services from KENZ Global Partners.",
+    "Executive search, confidential succession, leadership assessment, football department design and interim leadership for football clubs.",
   );
 
   useEffect(() => {
@@ -26,168 +35,161 @@ export function ServicesPage() {
 
   return (
     <div>
-      {/* Hero */}
-      <section className="bg-[#08172E] py-16 text-white sm:py-20">
-        <div className="mx-auto max-w-[1220px] px-5 sm:px-8">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-300">
-            KENZ Global Partners
-          </p>
-          <h1 className="mt-3 max-w-2xl font-display text-3xl font-bold tracking-tight sm:text-5xl">
-            Our services
+      {/* Dark Navy Page Hero */}
+      <section className="relative overflow-hidden border-b border-[#C6A15B]/20 bg-[#070E1C] py-16 text-[#F5F2EA] sm:py-20">
+        <div className="kenz-pitch-grid pointer-events-none absolute inset-0 opacity-40" />
+        <div className="relative z-10 mx-auto max-w-[1220px] px-5 sm:px-8">
+          <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#D9BC80]">
+            <span className="h-[1.5px] w-7 bg-[#C6A15B]" />
+            <span>ADVISORY PRACTICE</span>
+          </div>
+
+          <h1 className="mt-5 max-w-2xl font-display text-3xl font-bold tracking-tight sm:text-5xl">
+            Our Services
           </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
-            Three integrated solutions designed to help companies hire, build
-            remote teams, and enter new markets with one partner.
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#F5F2EA]/78 sm:text-[17px]">
+            Specialist executive search and leadership advisory for football
+            clubs with ambition.
           </p>
-        </div>
-      </section>
 
-      {/* SERVICE 01 — RECRUITMENT */}
-      <section id="recruitment" className="scroll-mt-24 bg-white py-16 sm:py-20">
-        <div className="mx-auto max-w-[1220px] px-5 sm:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#08172E] text-white">
-              <Users className="h-5 w-5" />
-            </div>
-            <div>
-              <span className="font-display text-xs font-bold tracking-widest text-[#355070]">
-                01
-              </span>
-              <h2 className="font-display text-2xl font-bold text-[#0B1D3A] sm:text-3xl">
-                Recruitment
-              </h2>
-            </div>
-          </div>
-
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
-            <Card className="border-slate-200/90 bg-white shadow-sm">
-              <CardHeader className="space-y-3">
-                <Globe2 className="h-7 w-7 stroke-[1.5] text-[#0E264A]" />
-                <CardTitle className="text-xl text-[#0B1D3A]">
-                  International
-                </CardTitle>
-                <CardDescription className="text-[15px] leading-relaxed text-slate-600">
-                  Connecting companies with qualified talent from around the
-                  world.
-                </CardDescription>
-              </CardHeader>
-            </Card>
-
-            <Card className="border-slate-200/90 bg-white shadow-sm">
-              <CardHeader className="space-y-3">
-                <MapPin className="h-7 w-7 stroke-[1.5] text-[#0E264A]" />
-                <CardTitle className="text-xl text-[#0B1D3A]">Local</CardTitle>
-                <CardDescription className="text-[15px] leading-relaxed text-slate-600">
-                  Helping businesses hire the right employees within their own
-                  countries and markets.
-                </CardDescription>
-              </CardHeader>
-            </Card>
+          {/* Service Anchor Index */}
+          <div className="mt-9 flex flex-wrap gap-2.5 border-t border-[#C6A15B]/20 pt-6">
+            {ALL_SERVICES.map((service) => (
+              <a
+                key={service.id}
+                href={`#${service.id}`}
+                className="inline-flex items-center gap-2 rounded-sm border border-[#C6A15B]/25 bg-[#0B1426]/90 px-3.5 py-2 text-xs font-medium text-[#F5F2EA]/85 transition-colors hover:border-[#C6A15B] hover:text-[#D9BC80]"
+              >
+                <span className="font-display font-bold text-[#C6A15B]">
+                  {service.number}
+                </span>
+                <span>{service.title}</span>
+              </a>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* SERVICE 02 — REMOTE WORKFORCE SOLUTIONS */}
-      <section
-        id="remote-workforce"
-        className="scroll-mt-24 border-y border-slate-200/80 bg-slate-50/70 py-16 sm:py-20"
-      >
-        <div className="mx-auto max-w-[1220px] px-5 sm:px-8">
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
-            <div className="space-y-4 lg:col-span-5">
-              <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#08172E] text-white">
-                  <Laptop className="h-5 w-5" />
-                </div>
-                <div>
-                  <span className="font-display text-xs font-bold tracking-widest text-[#355070]">
-                    02
-                  </span>
-                  <h2 className="font-display text-2xl font-bold text-[#0B1D3A] sm:text-3xl">
-                    Remote Workforce Solutions
-                  </h2>
-                </div>
-              </div>
+      {/* Five Services Editorial Bands */}
+      <div>
+        {ALL_SERVICES.map((service, idx) => {
+          const Icon = SERVICE_ICONS[idx % SERVICE_ICONS.length];
+          const isCream = idx % 2 === 0 && idx !== ALL_SERVICES.length - 1;
+          const isDark = idx === ALL_SERVICES.length - 1;
 
-              <p className="text-base leading-relaxed text-slate-600">
-                We help companies build dedicated international remote teams.
-              </p>
+          return (
+            <section
+              key={service.id}
+              id={service.id}
+              className={cn(
+                "scroll-mt-24 border-b py-16 sm:py-20",
+                isDark
+                  ? "relative overflow-hidden border-[#C6A15B]/20 bg-[#0B1426] text-[#F5F2EA]"
+                  : isCream
+                    ? "border-[#0B1426]/10 bg-[#F5F2EA] text-[#0B1426]"
+                    : "border-[#0B1426]/10 bg-white text-[#0B1426]",
+              )}
+            >
+              {isDark && (
+                <div className="kenz-pitch-grid pointer-events-none absolute inset-0 opacity-30" />
+              )}
 
-              <Button asChild size="lg" className="group mt-2">
-                <Link to="/#remote-teams">
-                  <span>Explore Workforce</span>
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              </Button>
-            </div>
-
-            <div className="lg:col-span-7">
-              <Card className="border-slate-200/90 bg-white shadow-sm">
-                <CardHeader>
-                  <CardTitle className="text-lg text-[#0B1D3A]">
-                    Remote Team Categories
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="grid gap-3.5 sm:grid-cols-2">
-                  {SERVICES_PAGE_REMOTE_CATEGORIES.map((category) => (
-                    <div
-                      key={category}
-                      className="flex items-center gap-2.5 rounded-lg border border-slate-200/80 bg-slate-50/60 px-4 py-3 text-sm font-medium text-[#0B1D3A]"
-                    >
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1B4272]" />
-                      <span>{category}</span>
+              <div className="relative z-10 mx-auto max-w-[1220px] px-5 sm:px-8">
+                <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+                  {/* Left Index & Title */}
+                  <div className="lg:col-span-5">
+                    <div className="flex items-center gap-3.5">
+                      <div
+                        className={cn(
+                          "flex h-11 w-11 items-center justify-center rounded-sm border",
+                          isDark
+                            ? "border-[#C6A15B]/45 bg-[#070E1C] text-[#C2FF47]"
+                            : "border-[#C6A15B]/40 bg-[#0B1426] text-[#C6A15B]",
+                        )}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <p
+                          className={cn(
+                            "text-[11px] font-semibold uppercase tracking-[0.18em]",
+                            isDark ? "text-[#D9BC80]" : "text-[#A8843F]",
+                          )}
+                        >
+                          SERVICE {service.number} · {service.focusLabel}
+                        </p>
+                        <h2 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">
+                          {service.title}
+                        </h2>
+                      </div>
                     </div>
-                  ))}
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SERVICE 03 — BUSINESS EXPANSION */}
-      <section
-        id="business-expansion"
-        className="scroll-mt-24 bg-white py-16 sm:py-20"
-      >
-        <div className="mx-auto max-w-[1220px] px-5 sm:px-8">
-          <Card className="border-slate-200/90 bg-white shadow-card">
-            <CardHeader className="flex flex-col justify-between gap-6 p-8 sm:flex-row sm:items-center">
-              <div className="max-w-2xl space-y-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#08172E] text-white">
-                    <Layers className="h-5 w-5" />
                   </div>
-                  <div>
-                    <span className="font-display text-xs font-bold tracking-widest text-[#355070]">
-                      03
-                    </span>
-                    <h2 className="font-display text-2xl font-bold text-[#0B1D3A] sm:text-3xl">
-                      Business Expansion
-                    </h2>
+
+                  {/* Right Details & Roles */}
+                  <div className="space-y-6 lg:col-span-7">
+                    <p
+                      className={cn(
+                        "text-[15.5px] leading-relaxed sm:text-[16.5px]",
+                        isDark ? "text-[#F5F2EA]/80" : "text-[#0B1426]/78",
+                      )}
+                    >
+                      {service.description}
+                    </p>
+
+                    {service.roles && (
+                      <div className="rounded-md border border-[#0B1426]/12 bg-white p-6 shadow-sm">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A8843F]">
+                          Key Mandates
+                        </p>
+                        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                          {service.roles.map((role) => (
+                            <li
+                              key={role}
+                              className="flex items-start gap-2.5 text-sm font-medium text-[#0B1426]"
+                            >
+                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#C6A15B]" />
+                              <span>{role}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    <div>
+                      <Link
+                        to="/contact"
+                        className={cn(
+                          "group inline-flex items-center gap-2 rounded-sm px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.13em] transition-colors",
+                          isDark
+                            ? "bg-[#C6A15B] text-[#070E1C] hover:bg-[#D9BC80]"
+                            : "bg-[#0B1426] text-[#F5F2EA] hover:bg-[#16264A]",
+                        )}
+                      >
+                        <span>Discuss this service</span>
+                        <ArrowRight
+                          className={cn(
+                            "h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5",
+                            !isDark && "text-[#C6A15B]",
+                          )}
+                        />
+                      </Link>
+                    </div>
                   </div>
                 </div>
-                <p className="text-base leading-relaxed text-slate-600">
-                  Helping companies enter new markets, set up locally and find
-                  business partners.
-                </p>
               </div>
+            </section>
+          );
+        })}
+      </div>
 
-              <Button asChild size="lg" className="group shrink-0">
-                <Link to="/contact">
-                  <span>Discuss your needs</span>
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              </Button>
-            </CardHeader>
-          </Card>
-        </div>
-      </section>
-
-      {/* FINAL CTA */}
+      {/* Final CTA */}
       <FinalCtaBanner
-        heading="Ready to discuss your business needs?"
-        description="Speak with KENZ Global Partners about recruitment, remote teams, or expanding into new markets."
+        surface="cream"
+        eyebrow="DISCREET MANDATES"
+        heading="Ready to discuss your football leadership search?"
+        description="Every conversation is confidential, whether planning ahead or acting immediately."
+        ctaLabel="DISCUSS A SEARCH"
+        ctaTo="/contact"
       />
     </div>
   );

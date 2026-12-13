@@ -22,6 +22,12 @@ const buttonVariants = cva(
           "bg-white text-navy-900 font-semibold shadow-sm hover:bg-slate-100",
         heroGhost:
           "border border-white/25 bg-navy-900/65 text-white font-medium backdrop-blur-sm hover:bg-navy-800/80 hover:border-white/40",
+        kenzGold:
+          "bg-[#C6A15B] text-[#070E1C] font-semibold tracking-[0.06em] shadow-sm hover:bg-[#D9BC80] focus-visible:ring-[#C6A15B]",
+        kenzOutlineLight:
+          "border border-[#C6A15B]/45 bg-[#101C35]/70 text-[#F5F2EA] font-medium tracking-[0.04em] backdrop-blur-sm hover:border-[#C6A15B] hover:bg-[#16264A]",
+        kenzNavy:
+          "bg-[#0B1426] text-[#F5F2EA] font-semibold tracking-[0.04em] shadow-sm hover:bg-[#16264A]",
       },
       size: {
         default: "h-10 px-5 py-2",
